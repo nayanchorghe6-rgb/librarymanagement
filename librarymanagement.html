@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏛️ Library Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .logout {
+            background: #e53e3e !important;
+        }
+
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+            padding: 2rem;
+        }
+
+        .auth-box {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .auth-box input {
+            width: 100%;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+        }
+
+        .auth-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            color: white;
+            font-size: 2rem;
+        }
+
+        .form-container {
+            background: rgba(255,255,255,0.95);
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+        }
+
+        .form-container form {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .form-container input {
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .status-available { color: #48bb78; }
+        .status-unavailable { color: #f56565; }
+        .status-overdue { color: #ed8936; }
+
+        .user-info {
+            background: #667eea;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        #authMessage {
+            margin-top: 1rem;
+            min-height: 20px;
+        }
+
+        .success { color: #48bb78; }
+        .error { color: #f56565; }
+
+        @media (max-width: 768px) {
+            .nav-links { flex-direction: column; gap: 0.5rem; }
+            .section-header { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <h2><i class="fas fa-book"></i> Library System</h2>
+            <div class="nav-links" id="navLinks">
+                <span id="userInfo" class="user-info" style="display:none;"></span>
+                <button onclick="showBooks()" class="nav-btn"><i class="fas fa-book"></i> Books</button>
+                <button onclick="showMembers()" class="nav-btn" id="membersBtn" style="display:none;"><i class="fas fa-users"></i> Members</button>
+                <button onclick="showTransactions()" class="nav-btn"><i class="fas fa-exchange-alt"></i> Transactions</button>
+                <button onclick="showProfile()" class="nav-btn"><i class="fas fa-user"></i> Profile</button>
+                <button onclick="logout()" class="nav-btn logout" id="logoutBtn" style="display:none;">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Auth Section -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <h2 id="authTitle">🔐 Login</h2>
+            <input type="text" id="username" placeholder="Username" maxlength="20">
+            <input type="password" id="password" placeholder="Password" maxlength="20">
+            <button onclick="login()" class="btn-primary">Login</button>
+            <button onclick="signup()" class="btn-secondary">📝 Sign Up</button>
+            <p id="authMessage"></p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-container" id="mainContainer" style="display:none;">
+        <!-- Books -->
+        <div id="booksSection">
+            <div class="section-header">
+                <h2><i class="fas fa-book"></i> 📚 Books</h2>
+                <button onclick="showAddBookForm()" id="addBookBtn" class="btn-primary" style="display:none;">
+                    <i class="fas fa-plus"></i> Add Book
+                </button>
+            </div>
+            <div id="addBookForm" style="display:none;">
+                <form onsubmit="addBook(event)">
+                    <div class="form-container">
+                        <input type="text" id="bookId" placeholder="Book ID" required>
+                        <input type="text" id="bookTitle" placeholder="Title" required>
+                        <input type="text" id="bookAuthor" placeholder="Author" required>
+                        <input type="text" id="bookISBN" placeholder="ISBN">
+                        <input type="number" id="bookCopies" placeholder="Copies" min="1" required>
+                        <button type="submit" class="btn-primary">Add Book</button>
+                        <button type="button" onclick="hideAddBookForm()" class="btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            <div id="booksList" class="cards-container"></div>
+        </div>
+
+        <!-- Members -->
+        <div id="membersSection" style="display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-users"></i> 👥 Members</h2>
+                <button onclick="showAddMemberForm()" id="addMemberBtn" class="btn-primary" style="display:none;">
+                    <i class="fas fa-plus"></i> Add Member
+                </button>
+            </div>
+            <div id="addMemberForm" style="display:none;">
+                <form onsubmit="addMember(event)">
+                    <div class="form-container">
+                        <input type="text" id="memberId" placeholder="Member ID" required>
+                        <input type="text" id="memberName" placeholder="Name" required>
+                        <input type="email" id="memberEmail" placeholder="Email">
+                        <input type="tel" id="memberPhone" placeholder="Phone">
+                        <button type="submit" class="btn-primary">Add Member</button>
+                        <button type="button" onclick="hideAddMemberForm()" class="btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            <div id="membersList" class="cards-container"></div>
+        </div>
+
+        <!-- Transactions -->
+        <div id="transactionsSection" style="display:none;">
+            <div class="section-header">
+                <h2><i class="fas fa-exchange-alt"></i> 📋 Transactions</h2>
+            </div>
+            <div class="form-container">
+                <div style="display:grid;gap:1rem;">
+                    <div>
+                        <h3>📤 Issue Book</h3>
+                        <input type="text" id="issueMemberId" placeholder="Member ID">
+                        <input type="text" id="issueBookId" placeholder="Book ID">
+                        <button onclick="issueBook()" class="btn-primary">Issue</button>
+                    </div>
+                    <div>
+                        <h3>📥 Return Book</h3>
+                        <input type="text" id="returnTransactionId" placeholder="Transaction ID">
+                        <button onclick="returnBook()" class="btn-primary">Return</button>
+                    </div>
+                </div>
+            </div>
+            <div id="transactionsList" class="cards-container"></div>
+        </div>
+
+        <!-- Profile -->
+        <div id="profileSection" style="display:none;">
+            <div class="form-container" style="max-width:600px;margin:0 auto;">
+                <h2><i class="fas fa-user"></i> Profile</h2>
+                <div id="profileInfo"></div>
+                <h3>My Books</h3>
+                <div id="myBooksList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let books = JSON.parse(localStorage.getItem('library_books')) || {};
+        let members = JSON.parse(localStorage.getItem('library_members')) || {};
+        let transactions = JSON.parse(localStorage.getItem('library_transactions')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('current_user')) || null;
+        let users = JSON.parse(localStorage.getItem('library_users')) || {};
+
+        // Auto-login
+        if (currentUser && users[currentUser.username]?.password === currentUser.password) {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('mainContainer').style.display = 'block';
+            updateUI();
+        }
+
+        function saveData() {
+            localStorage.setItem('library_books', JSON.stringify(books));
+            localStorage.setItem('library_members', JSON.stringify(members));
+            localStorage.setItem('library_transactions', JSON.stringify(transactions));
+            localStorage.setItem('library_users', JSON.stringify(users));
+            if (currentUser) localStorage.setItem('current_user', JSON.stringify(currentUser));
+        }
+
+        function showMessage(msg, type='success') {
+            document.getElementById('authMessage').innerHTML = msg;
+            document.getElementById('authMessage').className = type;
+        }
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (users[username]?.password === password) {
+                currentUser = {username, role: users[username].role || 'member'};
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('mainContainer').style.display = 'block';
+                updateUI();
+                saveData();
+                showMessage(`Welcome ${username}!`);
+                showBooks();
+            } else {
+                showMessage('Wrong credentials!', 'error');
+            }
+        }
+
+        function signup() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            if (users[username]) return showMessage('Username exists!', 'error');
+            if (password.length < 4) return showMessage('Password too short!', 'error');
+            users[username] = {password, role: Object.keys(users).length === 0 ? 'admin' : 'member'};
+            showMessage('Account created! Login now.');
+            document.getElementById('authTitle').textContent = '🔐 Login';
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('current_user');
+            document.getElementById('mainContainer').style.display = 'none';
+            document.getElementById('authContainer').style.display = 'flex';
+            updateUI();
+        }
+
+        function updateUI() {
+            const isAdmin = currentUser?.role === 'admin';
+            document.getElementById('userInfo').textContent = currentUser ? `${currentUser.username} (${currentUser.role})` : '';
+            document.getElementById('userInfo').style.display = currentUser ? 'inline-block' : 'none';
+            document.getElementById('logoutBtn').style.display = currentUser ? 'inline-block' : 'none';
+            document.getElementById('addBookBtn').style.display = isAdmin ? 'inline-block' : 'none';
+            document.getElementById('addMemberBtn').style.display = isAdmin ? 'inline-block' : 'none';
+            document.getElementById('membersBtn').style.display = isAdmin ? 'inline-block' : 'none';
+        }
+
+        // Navigation
+        function showBooks() { hideAllSections(); document.getElementById('booksSection').style.display = 'block'; renderBooks(); }
+        function showMembers() { hideAllSections(); document.getElementById('membersSection').style.display = 'block'; renderMembers(); }
+        function showTransactions() { hideAllSections(); document.getElementById('transactionsSection').style.display = 'block'; renderTransactions(); }
+        function showProfile() { hideAllSections(); document.getElementById('profileSection').style.display = 'block'; renderProfile(); }
+
+        function hideAllSections() {
+            document.querySelectorAll('#mainContainer > div').forEach(s => s.style.display = 'none');
+        }
+
+        function showAddBookForm() { document.getElementById('addBookForm').style.display = 'block'; }
+        function hideAddBookForm() { document.getElementById('addBookForm').style.display = 'none'; }
+        function showAddMemberForm() { document.getElementById('addMemberForm').style.display = 'block'; }
+        function hideAddMemberForm() { document.getElementById('addMemberForm').style.display = 'none'; }
+
+        function addBook(e) {
+            e.preventDefault();
+            const id = document.getElementById('bookId').value;
+            if (books[id]) return alert('Book exists!');
+            books[id] = {
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                isbn: document.getElementById('bookISBN').value,
+                totalCopies: +document.getElementById('bookCopies').value,
+                availableCopies: +document.getElementById('bookCopies').value
+            };
+            saveData();
+            renderBooks();
+            hideAddBookForm();
+            e.target.reset();
+        }
+
+        function addMember(e) {
+            e.preventDefault();
+            const id = document.getElementById('memberId').value;
+            if (members[id]) return alert('Member exists!');
+            members[id] = {
+                name: document.getElementById('memberName').value,
+                email: document.getElementById('memberEmail').value,
+                phone: document.getElementById('memberPhone').value,
+                borrowedBooks: []
+            };
+            saveData();
+            renderMembers();
+            hideAddMemberForm();
+            e.target.reset();
+        }
+
+        function issueBook() {
+            const memberId = document.getElementById('issueMemberId').value;
+            const bookId = document.getElementById('issueBookId').value;
+            if (!members[memberId]) return alert('Member not found!');
+            if (!books[bookId] || books[bookId].availableCopies === 0) return alert('Book unavailable!');
+            
+            const txId = 'TX' + (transactions.length + 1).toString().padStart(4, '0');
+            const issueDate = new Date().toISOString().split('T')[0];
+            const dueDate = new Date(Date.now() + 14*24*60*60*1000).toISOString().split('T')[0];
+            
+            transactions.unshift({
+                id: txId,
+                memberId, bookId, issueDate, dueDate, returnDate: null
+            });
+            
+            books[bookId].availableCopies--;
+            members[memberId].borrowedBooks.push(txId);
+            
+            saveData();
+            renderTransactions();
+            alert(`Issued! TX: ${txId}`);
+        }
+
+        function returnBook() {
+            const txId = document.getElementById('returnTransactionId').value;
+            const tx = transactions.find
